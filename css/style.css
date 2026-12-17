@@ -32,6 +32,9 @@ header.top {
   padding: 12px 18px; border-bottom: 1px solid var(--line); background: #0e141b;
 }
 header.top h1 { font-size: 17px; }
+header.top h1 .brand .g { color: #2fd65a; }
+header.top h1 .brand .b { color: #2e9bff; }
+header.top h1 .ver { font-size: 10px; font-weight: 400; color: var(--muted); margin-left: 4px; vertical-align: baseline; position: relative; top: 3px; }
 header.top h1 small { font-weight: 400; color: var(--muted); font-size: 12px; margin-left: 6px; }
 header.top .spacer { flex: 1; }
 header.top nav a { color: var(--muted); text-decoration: none; margin-left: 12px; font-size: 13px; }
