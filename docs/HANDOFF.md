@@ -74,7 +74,7 @@
 
 ## 5. アーキテクチャ
 
-素の JavaScript（ES modules）と Leaflet 1.9.4（cdnjs）で作っている。依存パッケージもビルド手順もない。
+素の JavaScript（ES modules）と MapLibre GL JS 6.22.0（jsDelivr の ES module）で作っている。依存パッケージもビルド手順もない。
 
 ```
 index.html / js/viewer.js    観戦：スコアボード、ターン別地図（スライダー）、累計推移SVG、内訳、CF一覧。60秒ごとに更新
@@ -84,7 +84,7 @@ rules.html                   RULES.md を marked（cdnjs）で表示し、試合
 js/scoring.js                得点エンジン（ブラウザと Node で共通、依存なし）★中心
 js/geo.js                    幾何計算：球面三角形の面積、凸包、交差判定、包含判定
 js/data.js                   Pages 上の JSON の読み込み、GitHub Contents API（GET/PUT）
-js/map.js                    Leaflet での描画（CARTO dark タイル）
+js/map.js                    MapLibre での描画。既定は Globe＋OpenFreeMap Liberty（3D建物）。Mapterhorn 地形、投影・背景・XYZ・3D の切り替えUI付き
 tools/verify.mjs             得点の独立検証 CLI
 tests/scoring.test.mjs       node:test で11件
 data/games/index.json        試合一覧（default フラグ付き）
@@ -143,7 +143,10 @@ npm run serve                              # python3 -m http.server 8000
 
 ## 7. 注意点・既知の制約
 
-- ブラウザで確認するときは、Leaflet と marked を cdnjs から読み込む。ネットワークが制限された環境では、npm の `leaflet@1.9.4` と `marked@12.0.2` をルーティングで差し替えて確認した
+- ブラウザで確認するときは、MapLibre（jsDelivr）と marked（cdnjs）を CDN から読み込む。地図のスタイル・タイル・標高も外部サービス（OpenFreeMap / Mapterhorn）なので、ネットワークが制限された環境では地図を確認できない
+- MapLibre 6 は ESM のみの配布で、`<script>` では読めない。`js/map.js` から import している
+- 審判画面と試合作成は 3D オフが既定（タップ位置を読みやすくするため）。観戦画面は 3D オンが既定
+- `python3 -m http.server 8000` は他のアプリがポート 8000 を使っていると起動できない。その場合は別ポートを使う
 - GitHub Pages は CDN に最大10分ほどキャッシュする。観戦画面は `?t=` を付けてキャッシュを避けているが、反映には1〜2分かかる
 - 試合の一覧はディレクトリを一覧できないので、`turn-00`〜`turn-NN` を並列に取りに行き、404 のものを無視している
 - `setup.html` は試合を作るたびに `index.json` の `default` を新しい試合に付け替える

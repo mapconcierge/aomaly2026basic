@@ -40,7 +40,7 @@ async function init() {
 
   state.game = await loadGame(initial);
   document.title = `${state.game.config.title} — 古橋研 Anomaly`;
-  state.mapCtx = createMap($('map'), state.game);
+  state.mapCtx = createMap($('map'), state.game, { view3d: true });
 
   $('turnSlider').addEventListener('input', (e) => {
     const v = Number(e.target.value);
