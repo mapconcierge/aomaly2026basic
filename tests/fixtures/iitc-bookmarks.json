@@ -1,0 +1,62 @@
+{
+ "maps": {
+  "idOthers": {
+   "label": "Others",
+   "state": 1,
+   "bkmrk": {}
+  }
+ },
+ "portals": {
+  "idOthers": {
+   "label": "Others",
+   "state": 1,
+   "bkmrk": {
+    "id0": {
+     "guid": "00000000.16",
+     "latlng": "35.6620,139.7020",
+     "label": "Portal A"
+    },
+    "id1": {
+     "guid": "00000001.16",
+     "latlng": "35.6650,139.7050",
+     "label": "Portal B"
+    },
+    "id2": {
+     "guid": "00000002.16",
+     "latlng": "35.6680,139.7080",
+     "label": "Portal C"
+    },
+    "id3": {
+     "guid": "00000003.16",
+     "latlng": "35.6610,139.7090",
+     "label": "Portal D"
+    },
+    "id4": {
+     "guid": "00000004.16",
+     "latlng": "35.6690,139.7010",
+     "label": "Portal E"
+    },
+    "id5": {
+     "guid": "00000005.16",
+     "latlng": "35.6700,139.7150",
+     "label": "Portal F"
+    },
+    "id6": {
+     "guid": "00000006.16",
+     "latlng": "35.6500,139.7050",
+     "label": "Portal G"
+    },
+    "id7": {
+     "guid": "00000007.16",
+     "latlng": "35.6600,139.6900",
+     "label": "Portal H"
+    },
+    "id8": {
+     "guid": "00000008.16",
+     "latlng": "35.6620,139.7020",
+     "label": "Portal A2"
+    }
+   }
+  }
+ }
+}

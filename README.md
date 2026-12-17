@@ -80,6 +80,8 @@ js/scoring.js     得点計算エンジン（検証・CF検出・重数・面積
 js/geo.js         幾何計算（球面三角形の面積、凸包、交差・包含判定）
 js/data.js        データ読み込みと GitHub Contents API
 js/map.js         MapLibre GL JS による盤面描画（Globe・OpenFreeMap 3D・Mapterhorn 地形）
+js/area.js        エリア指定でのポータル抽出ロジック（IITC 書き出しの読み込み、内外判定）
+js/areaTool.js    試合作成の地図上での BBOX・ポリゴン指定
 js/viewer.js / referee.js / setup.js   各画面
 data/games/index.json                  試合一覧
 data/games/<試合ID>/game.json          試合設定（ポータル・開始時刻・ターン数・得点設定）

@@ -84,6 +84,8 @@ rules.html                   RULES.md を marked（cdnjs）で表示し、試合
 js/scoring.js                得点エンジン（ブラウザと Node で共通、依存なし）★中心
 js/geo.js                    幾何計算：球面三角形の面積、凸包、交差判定、包含判定
 js/data.js                   Pages 上の JSON の読み込み、GitHub Contents API（GET/PUT）
+js/area.js                   エリア抽出の純粋ロジック（IITC Bookmarks / CSV / GeoJSON / テキストの読み込み、BBOX・ポリゴン・Draw Tools、内外判定）。tests/area.test.mjs
+js/areaTool.js               試合作成の地図上での BBOX 2点クリック・ポリゴン描画と候補ポータル表示
 js/map.js                    MapLibre での描画。既定は Globe＋OpenFreeMap Liberty（3D建物）。Mapterhorn 地形、投影・背景・XYZ・3D の切り替えUI付き
 tools/verify.mjs             得点の独立検証 CLI
 tests/scoring.test.mjs       node:test で11件
@@ -152,6 +154,15 @@ npm run serve                              # python3 -m http.server 8000
 - `setup.html` は試合を作るたびに `index.json` の `default` を新しい試合に付け替える
 - 開始時刻は正時（00分）にする必要がある（`setup.html` で検証している）
 - Codex（chatgpt-codex-connector）の自動レビューがこのリポジトリで有効だが、利用上限に達していてレビューは失敗している。コードへの指摘はない
+
+## 7.5 試合作成のエリア抽出（v0.2.0 以降）
+
+- 流れ：ポータルの元データ（審判が自分の IITC で書き出したファイル／貼り付け）を読み込む → エリアを BBOX・ポリゴン描画・GeoJSON／IITC Draw Tools で指定 → 範囲内を抽出して「ポータル一覧」に入れる → 既存の game.json 生成へ
+- **サイトは Intel に接続しない**（自動取得は利用規約違反になるため。ユーザー確認済み）。IITC は審判の環境で動かす
+- **未確認**：IITC の Bookmarks / Draw Tools の JSON 形式は記憶に基づく想定形式で、`tests/fixtures` も想定形式。実際の IITC の書き出しファイルで動作確認が必要。違えば `js/area.js` の `parseBookmarks` / `parseAreaSource` を直す
+- 内外判定は経緯度を平面とみなす光線法（狭いエリア向け）。境界上の点は内側。ポリゴンの穴は無視
+- 50件を超えて抽出すると警告（想定は10〜20件）
+- 試合作成の地図は常駐（毎回作り直さない）。`map.js` の `createMap(el, null)` で盤面なしでも作れ、`setGame` で差し替える。背景を切り替えても追加レイヤが残るよう `ctx.overlays` に登録する
 
 ## 8. 未決事項・改善の候補
 

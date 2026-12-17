@@ -25,16 +25,60 @@
         <div class="panel">
           <h2>1. 対象ポータル</h2>
           <p class="hint">
-            1行に1ポータル、「名前」と「Intel のポータルリンク（pll=緯度,経度 を含むURL）」または「緯度,経度」を並べてください。
-            行頭に ★ を付けると拠点ポータルになります。Intel でポータルを選び、詳細パネルの「Link」から URL をコピーできます。
+            エリアを指定して、その内側のポータルを抽出できます。ポータルの元データは、審判が自分の
+            <a href="https://iitc.app/" target="_blank" rel="noopener">IITC</a> で書き出したファイルを読み込みます
+            （このサイトは Intel に接続しません）。ポータル情報の取り扱いは Ingress の利用規約に従ってください。
+            手で1行ずつ入力する場合は、下の「ポータル一覧」に直接書いてください。
           </p>
-          <textarea id="portalText" rows="12" style="width:100%;font-family:ui-monospace,monospace;font-size:12px"
+
+          <h3 class="step">A. ポータルの元データ</h3>
+          <div class="row">
+            <input type="file" id="srcFile" accept=".json,.geojson,.csv,.tsv,.txt,application/json,text/*">
+          </div>
+          <textarea id="srcText" rows="3" class="mono" placeholder="または、ここに貼り付け（IITC Bookmarks の JSON ／ GeoJSON ／ CSV（name,lat,lng）／ 1行1ポータルのテキスト）"></textarea>
+          <div class="msgs" id="srcMsgs"></div>
+
+          <h3 class="step">B. エリア</h3>
+          <div class="toolbar">
+            <button type="button" id="btnBBox">BBOX を地図上で指定</button>
+            <button type="button" id="btnPoly">ポリゴンを描く</button>
+            <button type="button" id="btnPolyDone" disabled>確定</button>
+            <button type="button" id="btnPolyUndo" disabled>1点戻す</button>
+            <button type="button" id="btnAreaClear">クリア</button>
+          </div>
+          <p class="hint" id="drawHint">BBOX は2点クリック、ポリゴンは頂点をクリックして、ダブルクリックか「確定」で閉じます（Esc で中止）。</p>
+          <div class="bbox-grid">
+            <label>西 W<input type="number" id="bboxW" step="0.000001" placeholder="経度"></label>
+            <label>南 S<input type="number" id="bboxS" step="0.000001" placeholder="緯度"></label>
+            <label>東 E<input type="number" id="bboxE" step="0.000001" placeholder="経度"></label>
+            <label>北 N<input type="number" id="bboxN" step="0.000001" placeholder="緯度"></label>
+            <button type="button" id="btnBBoxView">いまの表示範囲</button>
+          </div>
+          <div class="row">
+            <span class="hint">GeoJSON ポリゴン／IITC Draw Tools：</span>
+            <input type="file" id="areaFile" accept=".json,.geojson,application/json,text/*">
+          </div>
+          <textarea id="areaText" rows="2" class="mono" placeholder="または、ここに貼り付け（GeoJSON の Polygon / MultiPolygon、IITC Draw Tools の JSON）"></textarea>
+          <div class="msgs" id="areaMsgs"></div>
+
+          <h3 class="step">C. 抽出</h3>
+          <div class="toolbar">
+            <button type="button" class="primary" id="btnExtract" disabled>範囲内のポータルを抽出して一覧に入れる</button>
+          </div>
+          <div class="msgs" id="extractMsgs"></div>
+
+          <h3 class="step">ポータル一覧（編集できます）</h3>
+          <p class="hint">
+            1行に1ポータル、「名前」と「Intel のポータルリンク（pll=緯度,経度 を含むURL）」または「緯度,経度」を並べてください。
+            行頭に ★ を付けると拠点ポータルになります。
+          </p>
+          <textarea id="portalText" rows="12" class="mono"
             placeholder="★中央広場の像	https://intel.ingress.com/?pll=35.681234,139.767123&#10;駅前の時計	35.6820,139.7660"></textarea>
           <div class="msgs" id="parseMsgs" style="margin-top:6px"></div>
         </div>
         <div class="panel">
           <div id="map" class="map"></div>
-          <p class="hint">黄色の点線が得点計算の基準エリア（凸包）です。端のポータルがエリアの広さを決めるので、極端に離れたポータルを入れると CF の面積比が小さくなります。</p>
+          <p class="hint">黄色の塗りは指定したエリア、灰色の点は読み込んだポータル（エリア内は黄色）です。得点計算の基準エリア（凸包）は黄色の点線で、試合の設定が有効になると表示されます。端のポータルがエリアの広さを決めるので、極端に離れたポータルを入れると CF の面積比が小さくなります。</p>
         </div>
       </div>
 

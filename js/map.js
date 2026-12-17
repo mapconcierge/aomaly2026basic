@@ -37,18 +37,27 @@ function styleFor(basemap, xyzUrl) {
   return OFM_STYLE;
 }
 
+const DEFAULT_CENTER = [139.7122, 35.6603]; // 青学 渋谷キャンパス付近（game なしのときの初期位置）
+
+function gameBounds(game) {
+  const pts = [...game.portals.values()];
+  const lngs = pts.map((p) => p.lng);
+  const lats = pts.map((p) => p.lat);
+  return [[Math.min(...lngs), Math.min(...lats)], [Math.max(...lngs), Math.max(...lats)]];
+}
+
 /**
  * @param el 地図を置く要素
- * @param game prepareGame の結果
+ * @param game prepareGame の結果。null のときは盤面なしで作る（試合作成のエリア指定用）。後から setGame で渡せる
+ * @param opts.center / opts.zoom game が null のときの初期位置
  * @param opts.view3d 3D 表示（地形＋傾き）を最初から有効にするか。既定 false
  *   （審判画面はタップ位置を読み取りやすくするため 2D 既定、観戦画面は 3D 既定）
  */
 export function createMap(el, game, opts = {}) {
-  const lngs = [...game.portals.values()].map((p) => p.lng);
-  const lats = [...game.portals.values()].map((p) => p.lat);
-  const bounds = [[Math.min(...lngs), Math.min(...lats)], [Math.max(...lngs), Math.max(...lats)]];
+  const bounds = game ? gameBounds(game) : null;
 
   const ctx = {
+    overlays: [], // style.load のたびに呼ばれる関数。背景を切り替えても、追加レイヤを再登録できる
     game,
     ready: false,
     last: null, // 最後に renderState に渡された { snap, opts }
@@ -62,8 +71,9 @@ export function createMap(el, game, opts = {}) {
   const map = new maplibregl.Map({
     container: el,
     style: OFM_STYLE,
-    bounds,
-    fitBoundsOptions: { padding: 50, maxZoom: 19 },
+    ...(bounds
+      ? { bounds, fitBoundsOptions: { padding: 50, maxZoom: 19 } }
+      : { center: opts.center || DEFAULT_CENTER, zoom: opts.zoom ?? 15 }),
     pitch: ctx.view3d ? DEFAULT_PITCH_3D : 0,
     maxPitch: 80,
     canvasContextAttributes: { antialias: true },
@@ -75,6 +85,7 @@ export function createMap(el, game, opts = {}) {
     map.setProjection({ type: ctx.projection === 'globe' ? 'globe' : 'mercator' });
     installOverlay(ctx);
     applyTerrain(ctx);
+    for (const fn of ctx.overlays) fn(map);
     ctx.ready = true;
     if (ctx.last) draw(ctx);
   });
@@ -160,6 +171,11 @@ const lnglat = (p) => [p.lng, p.lat];
 
 function draw(ctx) {
   const { map, game } = ctx;
+  if (!game) {
+    for (const id of SRC) map.getSource(id)?.setData(EMPTY);
+    return;
+  }
+  if (!ctx.last) return;
   const { snap, opts } = ctx.last;
   const P = game.portals;
   const pos = (id) => lnglat(P.get(id));
@@ -216,6 +232,14 @@ function draw(ctx) {
  * opts.pendingFields: 候補だが未確定の CF（点線で表示）
  * opts.showLabels: false でポータルIDラベルを隠す
  */
+/** 盤面の対象（ポータル・凸包）を差し替えて、その範囲に移動する。game が null なら盤面を空にする */
+export function setGame(ctx, game, { fit = true } = {}) {
+  ctx.game = game;
+  ctx.bounds = game ? gameBounds(game) : null;
+  if (game && fit) ctx.map.fitBounds(ctx.bounds, { padding: 50, maxZoom: 19, duration: 0 });
+  if (ctx.ready) draw(ctx);
+}
+
 export function renderState(ctx, snap, opts = {}) {
   ctx.last = { snap, opts };
   ctx.onPortalClick = opts.onPortalClick || null;
@@ -257,7 +281,8 @@ class SwitcherControl {
     const applyBasemap = () => {
       q('xyz').hidden = ctx.basemap !== 'xyz';
       if (ctx.basemap === 'xyz' && !ctx.xyzUrl) return;
-      map.setStyle(styleFor(ctx.basemap, ctx.xyzUrl)); // style.load でオーバーレイを再登録
+      // 差分更新（既定）だと後から足したレイヤの扱いが不定になるので、必ず読み直して style.load でオーバーレイを再登録する
+      map.setStyle(styleFor(ctx.basemap, ctx.xyzUrl), { diff: false });
     };
     q('basemap').addEventListener('change', (e) => { ctx.basemap = e.target.value; applyBasemap(); });
     q('xyz').addEventListener('change', (e) => {
@@ -272,7 +297,7 @@ class SwitcherControl {
       applyTerrain(ctx);
       map.easeTo({ pitch: ctx.view3d ? DEFAULT_PITCH_3D : 0, duration: 600 });
     });
-    q('fit').addEventListener('click', () => map.fitBounds(ctx.bounds, { padding: 50, maxZoom: 19, pitch: ctx.view3d ? DEFAULT_PITCH_3D : 0, bearing: 0 }));
+    q('fit').addEventListener('click', () => ctx.bounds && map.fitBounds(ctx.bounds, { padding: 50, maxZoom: 19, pitch: ctx.view3d ? DEFAULT_PITCH_3D : 0, bearing: 0 }));
 
     // スイッチャー上の操作が地図のドラッグ等に伝わらないようにする
     for (const ev of ['mousedown', 'dblclick', 'touchstart', 'wheel']) div.addEventListener(ev, (e) => e.stopPropagation());
