@@ -1,0 +1,28 @@
+[
+ {
+  "type": "polygon",
+  "latLngs": [
+   {
+    "lat": 35.66,
+    "lng": 139.7
+   },
+   {
+    "lat": 35.66,
+    "lng": 139.71
+   },
+   {
+    "lat": 35.67,
+    "lng": 139.705
+   }
+  ],
+  "color": "#a24ac3"
+ },
+ {
+  "type": "marker",
+  "latLng": {
+   "lat": 35.66,
+   "lng": 139.7
+  },
+  "color": "#a24ac3"
+ }
+]
