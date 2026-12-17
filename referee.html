@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>古橋研 Anomaly — 審判入力</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="top">
+    <h1>古橋研 Anomaly<small>審判入力</small></h1>
+    <select id="gameSelect" aria-label="試合"></select>
+    <span class="spacer"></span>
+    <nav>
+      <a href="index.html" id="viewLink">観戦</a>
+      <a href="referee.html" class="active">審判入力</a>
+      <a href="rules.html">ルール</a>
+      <a href="setup.html">試合作成</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="panel toolbar">
+      <label>ターン <select id="turnSelect"></select></label>
+      <span class="hint" id="turnInfo"></span>
+      <span class="spacer" style="flex:1"></span>
+      <button id="btnFromPrev" title="直前ターンの盤面をコピーして編集を始める">直前ターンを引き継ぐ</button>
+      <button id="btnOpenSaved" title="このターンの保存済み盤面を開く">保存済みを開く</button>
+      <button id="btnEmpty" title="全ポータル中立から入力する">全中立から</button>
+      <button id="btnReload" title="保存済みデータを読み込み直す">↻ 再読込</button>
+    </div>
+
+    <div class="grid-main">
+      <div class="stack">
+        <div class="panel">
+          <div class="toolbar" style="margin-bottom:8px">
+            <div class="seg" id="modeSeg">
+              <button data-mode="ENL">ENLにする</button>
+              <button data-mode="RES">RESにする</button>
+              <button data-mode="NEU">中立にする</button>
+              <button data-mode="link">リンク</button>
+            </div>
+            <button id="btnUndo" class="small" title="直前の操作を取り消す">↶ 取り消し</button>
+          </div>
+          <div id="map" class="map tall"></div>
+          <div class="mode-hint" id="modeHint"></div>
+          <p class="hint">
+            所有陣営が変わったポータルのリンクは自動で削除します（ゲームでもポータルを落とすとリンクとCFは消えるため）。
+            CFは同陣営のリンク3本で閉じた三角形を自動検出します。ゲーム上で実際にはCFになっていない三角形があれば、右のCF候補でチェックを外してください。
+          </p>
+        </div>
+
+        <div class="panel">
+          <h2>ポータル（<span id="portalCount"></span>）</h2>
+          <div class="portal-list" id="portalList"></div>
+        </div>
+      </div>
+
+      <div class="stack">
+        <div class="panel">
+          <h2>入力チェック</h2>
+          <div class="msgs" id="msgs"></div>
+        </div>
+
+        <div class="panel">
+          <h2>得点プレビュー</h2>
+          <div class="table-wrap"><table id="preview"></table></div>
+        </div>
+
+        <div class="panel">
+          <h2>CF候補（<span id="fieldCount"></span>）</h2>
+          <div class="list-compact" id="fieldList"></div>
+        </div>
+
+        <div class="panel">
+          <h2>リンク（<span id="linkCount"></span>）</h2>
+          <div class="list-compact" id="linkList"></div>
+        </div>
+
+        <div class="panel">
+          <h2>保存</h2>
+          <div class="form-grid">
+            <span class="hint">審判名</span><input type="text" id="refereeName" placeholder="例: 山田">
+            <span class="hint">計測時刻</span>
+            <div style="display:flex;gap:6px"><input type="text" id="measuredAt" readonly style="flex:1"><button class="small" id="btnNow">今にする</button></div>
+            <span class="hint">メモ</span><input type="text" id="note" placeholder="任意（例: Intel表示が遅延）">
+          </div>
+          <div class="toolbar" style="margin-top:12px;margin-bottom:0">
+            <button class="primary" id="btnCommit">GitHubにコミット</button>
+            <button id="btnDownload">JSONをダウンロード</button>
+          </div>
+          <p class="hint" id="saveHint"></p>
+          <details id="ghDetails">
+            <summary>GitHub接続設定</summary>
+            <div class="form-grid">
+              <span class="hint">owner</span><input type="text" id="ghOwner" placeholder="ユーザー名または組織名">
+              <span class="hint">repo</span><input type="text" id="ghRepo" placeholder="リポジトリ名">
+              <span class="hint">branch</span><input type="text" id="ghBranch" placeholder="main">
+              <span class="hint">token</span><input type="password" id="ghToken" placeholder="fine-grained PAT（Contents: Read and write）" autocomplete="off">
+              <span></span><label class="hint"><input type="checkbox" id="ghRemember"> このブラウザにトークンを保存する（共用PCでは使わない）</label>
+            </div>
+            <p class="hint">トークンは GitHub API への送信にだけ使い、他には送りません。保存しない場合はタブを閉じると消えます。</p>
+          </details>
+        </div>
+
+        <div class="panel">
+          <details>
+            <summary>審判2人制：もう1人の入力と照合する</summary>
+            <p class="hint">もう1人の審判がダウンロードした JSON を読み込むと、いま入力中の盤面との違いを表示します。</p>
+            <input type="file" id="compareFile" accept="application/json,.json">
+            <div class="msgs" id="compareResult" style="margin-top:8px"></div>
+          </details>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <script type="module" src="js/referee.js"></script>
+</body>
+</html>

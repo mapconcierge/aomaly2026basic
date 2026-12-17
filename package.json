@@ -1,0 +1,11 @@
+{
+  "name": "furuhashi-anomaly",
+  "private": true,
+  "type": "module",
+  "description": "古橋研究室 独自 Ingress Anomaly の得点計算・観戦・審判入力アプリ（GitHub Pages）",
+  "scripts": {
+    "test": "node --test tests/scoring.test.mjs",
+    "verify": "node tools/verify.mjs",
+    "serve": "python3 -m http.server 8000"
+  }
+}

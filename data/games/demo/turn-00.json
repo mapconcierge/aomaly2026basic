@@ -1,0 +1,28 @@
+{
+  "game": "demo",
+  "turn": 0,
+  "measuredAt": "2026-12-10T04:03:00.000Z",
+  "referee": "審判A",
+  "note": "",
+  "portals": {
+    "P01": "NEU",
+    "P02": "NEU",
+    "P03": "NEU",
+    "P04": "NEU",
+    "P05": "NEU",
+    "P06": "NEU",
+    "P07": "RES",
+    "P08": "NEU",
+    "P09": "NEU",
+    "P10": "NEU",
+    "P11": "ENL",
+    "P12": "NEU",
+    "P13": "NEU",
+    "P14": "NEU",
+    "P15": "NEU"
+  },
+  "links": [
+  ],
+  "fields": [
+  ]
+}

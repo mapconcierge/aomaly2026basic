@@ -1,0 +1,9 @@
+{
+  "games": [
+    {
+      "id": "demo",
+      "title": "デモ試合（架空のポータル）",
+      "default": true
+    }
+  ]
+}
