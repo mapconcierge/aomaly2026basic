@@ -1,0 +1,29 @@
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 得点エンジンのテスト
+        run: npm test
+      - name: 全試合の得点を再計算して検証
+        run: |
+          set -e
+          for dir in data/games/*/; do
+            [ -f "${dir}game.json" ] || continue
+            echo "::group::verify ${dir}"
+            node tools/verify.mjs "${dir%/}"
+            echo "::endgroup::"
+          done
