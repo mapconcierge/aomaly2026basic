@@ -79,7 +79,7 @@ css/style.css
 js/scoring.js     得点計算エンジン（検証・CF検出・重数・面積・勝敗）
 js/geo.js         幾何計算（球面三角形の面積、凸包、交差・包含判定）
 js/data.js        データ読み込みと GitHub Contents API
-js/map.js         Leaflet による盤面描画
+js/map.js         MapLibre GL JS による盤面描画（Globe・OpenFreeMap 3D・Mapterhorn 地形）
 js/viewer.js / referee.js / setup.js   各画面
 data/games/index.json                  試合一覧
 data/games/<試合ID>/game.json          試合設定（ポータル・開始時刻・ターン数・得点設定）
@@ -127,5 +127,5 @@ CC0 1.0 Universal（[LICENSE](LICENSE)）
 ## 注意
 
 - Ingress には公開 API がなく、Intel マップの自動取得は利用規約違反です。このアプリは盤面を自動取得せず、審判が目で確認して入力する前提です
-- 地図タイルは CARTO / OpenStreetMap を使っています
+- 地図は MapLibre GL JS で描画し、背景は OpenFreeMap（OpenStreetMap データ, ODbL）・OSM 標準タイル・任意の XYZ ラスタから選べます。3D 表示の標高は Mapterhorn を使っています
 - デモ試合（`data/games/demo`）のポータル名と位置は架空です。本番の試合を作ったら `index.json` から外して構いません
