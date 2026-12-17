@@ -1,5 +1,6 @@
 {
   "name": "furuhashi-anomaly",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "description": "古橋研究室 独自 Ingress Anomaly の得点計算・観戦・審判入力アプリ（GitHub Pages）",

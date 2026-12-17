@@ -1,4 +1,4 @@
-# aomaly2026basic — 古橋研 Anomaly
+# aomaly2026basic — 青学 AOmaly Basic（v0.2.0）
 
 青学 Ingress 講座用ミニ Anomaly システム。
 
@@ -94,7 +94,7 @@ RULES.md                               ルール
 ```json
 {
   "id": "2027-01-lab",
-  "title": "第1回 古橋研 Anomaly",
+  "title": "第1回 青学 AOmaly Basic",
   "timezone": "Asia/Tokyo",
   "start": "2027-01-10T13:00:00+09:00",
   "turns": 6,

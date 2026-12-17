@@ -39,7 +39,7 @@ async function init() {
   $('refLink').href = `referee.html?game=${encodeURIComponent(initial)}`;
 
   state.game = await loadGame(initial);
-  document.title = `${state.game.config.title} — 古橋研 Anomaly`;
+  document.title = `${state.game.config.title} — 青学 AOmaly Basic`;
   state.mapCtx = createMap($('map'), state.game, { view3d: true });
 
   $('turnSlider').addEventListener('input', (e) => {
