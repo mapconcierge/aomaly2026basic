@@ -2,6 +2,8 @@
 
 青学 Ingress 講座用ミニ Anomaly システム。
 
+https://mapconcierge.github.io/aomaly2026basic/
+
 Ingress を使った、研究室独自の小規模 Anomaly（ENL 対 RES のチーム戦）のための Web アプリです。
 GitHub Pages だけで動きます（サーバー不要・ビルド不要）。
 
