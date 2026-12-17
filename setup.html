@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>古橋研 Anomaly — 試合作成</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="top">
+    <h1>古橋研 Anomaly<small>試合作成</small></h1>
+    <span class="spacer"></span>
+    <nav>
+      <a href="index.html">観戦</a>
+      <a href="referee.html">審判入力</a>
+      <a href="rules.html">ルール</a>
+      <a href="setup.html" class="active">試合作成</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="grid-main">
+      <div class="stack">
+        <div class="panel">
+          <h2>1. 対象ポータル</h2>
+          <p class="hint">
+            1行に1ポータル、「名前」と「Intel のポータルリンク（pll=緯度,経度 を含むURL）」または「緯度,経度」を並べてください。
+            行頭に ★ を付けると拠点ポータルになります。Intel でポータルを選び、詳細パネルの「Link」から URL をコピーできます。
+          </p>
+          <textarea id="portalText" rows="12" style="width:100%;font-family:ui-monospace,monospace;font-size:12px"
+            placeholder="★中央広場の像	https://intel.ingress.com/?pll=35.681234,139.767123&#10;駅前の時計	35.6820,139.7660"></textarea>
+          <div class="msgs" id="parseMsgs" style="margin-top:6px"></div>
+        </div>
+        <div class="panel">
+          <div id="map" class="map"></div>
+          <p class="hint">黄色の点線が得点計算の基準エリア（凸包）です。端のポータルがエリアの広さを決めるので、極端に離れたポータルを入れると CF の面積比が小さくなります。</p>
+        </div>
+      </div>
+
+      <div class="stack">
+        <div class="panel">
+          <h2>2. 試合の設定</h2>
+          <div class="form-grid">
+            <span class="hint">試合ID</span><input type="text" id="gid" placeholder="英数字とハイフン（例: 2027-01-lab）">
+            <span class="hint">タイトル</span><input type="text" id="title" placeholder="例: 第1回 古橋研 Anomaly">
+            <span class="hint">開始（日本時間）</span><input type="datetime-local" id="start" step="3600">
+            <span class="hint">ターン数</span><input type="number" id="turns" min="1" max="24" value="6">
+            <span class="hint">ポータル点</span><input type="number" id="sPortal" value="2" min="0">
+            <span class="hint">拠点ポータル点</span><input type="number" id="sKey" value="5" min="0">
+            <span class="hint">奪取ボーナス</span><input type="number" id="sFlip" value="3" min="0">
+            <span class="hint">リンク点</span><input type="number" id="sLink" value="1" min="0">
+            <span class="hint">CF基本点</span><input type="number" id="sBase" value="3" min="0">
+            <span class="hint">CF面積係数</span><input type="number" id="sArea" value="10" min="0">
+            <span class="hint">最終ターン倍率</span><select id="sFinal"><option value="1">×1（なし）</option><option value="2">×2</option></select>
+            <span class="hint">開始前のキー集め</span><label class="hint"><input type="checkbox" id="keyFarm" checked> 許可する</label>
+            <span class="hint">備考</span><input type="text" id="note" placeholder="任意">
+          </div>
+        </div>
+        <div class="panel">
+          <h2>3. 出力</h2>
+          <div class="msgs" id="cfgMsgs"></div>
+          <div class="toolbar" style="margin-top:10px">
+            <button class="primary" id="btnCommit">GitHubにコミット</button>
+            <button id="btnDownload">game.json をダウンロード</button>
+          </div>
+          <p class="hint" id="commitHint">GitHubにコミットすると、data/games/&lt;試合ID&gt;/game.json を作成し、data/games/index.json に試合を追加します（既定の試合にします）。接続設定は審判画面と共通です。</p>
+          <details>
+            <summary>game.json のプレビュー</summary>
+            <pre id="preview" style="font-size:11px;max-height:300px;overflow:auto"></pre>
+          </details>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <script type="module" src="js/setup.js"></script>
+</body>
+</html>

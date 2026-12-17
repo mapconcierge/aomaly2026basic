@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>古橋研 Anomaly — 観戦</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="top">
+    <h1>古橋研 Anomaly<small>観戦</small></h1>
+    <select id="gameSelect" aria-label="試合"></select>
+    <span class="spacer"></span>
+    <nav>
+      <a href="index.html" class="active">観戦</a>
+      <a href="referee.html" id="refLink">審判入力</a>
+      <a href="rules.html">ルール</a>
+      <a href="setup.html">試合作成</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="scoreboard">
+      <div class="team enl">
+        <div class="label">ENLIGHTENED</div>
+        <div class="score num" id="scoreENL">—</div>
+        <div class="sub" id="subENL"></div>
+      </div>
+      <div class="center">
+        <div class="status" id="status">読み込み中…</div>
+        <div class="countdown num" id="countdown"></div>
+        <div class="sub muted" id="statusSub"></div>
+      </div>
+      <div class="team res">
+        <div class="label">RESISTANCE</div>
+        <div class="score num" id="scoreRES">—</div>
+        <div class="sub" id="subRES"></div>
+      </div>
+    </section>
+
+    <div class="grid-main">
+      <div class="stack">
+        <div class="panel">
+          <div id="map" class="map tall"></div>
+          <div class="turnbar">
+            <button id="prevTurn" class="small">◀</button>
+            <input type="range" id="turnSlider" min="0" max="0" value="0" aria-label="表示ターン">
+            <button id="nextTurn" class="small">▶</button>
+            <span id="turnLabel" class="num"></span>
+          </div>
+          <div class="legend">
+            <span><i style="background:var(--enl)"></i>ENL</span>
+            <span><i style="background:var(--res)"></i>RES</span>
+            <span><i style="background:var(--neu)"></i>中立</span>
+            <span><i style="background:transparent;border:2px solid var(--gold)"></i>拠点ポータル</span>
+            <span>黄色の点線：得点計算の基準エリア（全対象ポータルの凸包）</span>
+          </div>
+        </div>
+        <div class="panel">
+          <h2>累計得点の推移</h2>
+          <div class="chart" id="chart"></div>
+        </div>
+      </div>
+
+      <div class="stack">
+        <div class="panel">
+          <h2 id="breakdownTitle">ターン内訳</h2>
+          <div class="table-wrap"><table id="breakdown"></table></div>
+          <p class="hint" id="breakdownHint"></p>
+        </div>
+        <div class="panel">
+          <h2>CF一覧 <span class="muted" style="font-weight:400;font-size:12px">（行をクリックで地図上に強調）</span></h2>
+          <div class="table-wrap"><table id="fieldsTable"></table></div>
+        </div>
+        <div class="panel">
+          <h2>ターン別得点</h2>
+          <div class="table-wrap"><table id="turnsTable"></table></div>
+          <div class="msgs" id="warnings"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <script type="module" src="js/viewer.js"></script>
+</body>
+</html>

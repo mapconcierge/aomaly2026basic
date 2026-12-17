@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>古橋研 Anomaly — ルール</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="top">
+    <h1>古橋研 Anomaly<small>ルール</small></h1>
+    <span class="spacer"></span>
+    <nav>
+      <a href="index.html" id="viewLink">観戦</a>
+      <a href="referee.html" id="refLink">審判入力</a>
+      <a href="rules.html" class="active">ルール</a>
+      <a href="setup.html">試合作成</a>
+    </nav>
+  </header>
+  <main class="rules">
+    <section class="panel" id="gameSettings" style="display:none"></section>
+    <article id="rules">読み込み中…</article>
+  </main>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+  <script type="module">
+    import { loadGameIndex, loadGame, escapeHtml, fmtTime } from './js/data.js';
+
+    const md = await (await fetch('RULES.md', { cache: 'no-store' })).text();
+    document.getElementById('rules').innerHTML = window.marked ? marked.parse(md) : `<pre>${escapeHtml(md)}</pre>`;
+
+    // 試合ごとの設定値
+    try {
+      const params = new URLSearchParams(location.search);
+      const index = await loadGameIndex();
+      const id = params.get('game') || index.games.find((g) => g.default)?.id || index.games[0]?.id;
+      const game = await loadGame(id);
+      const { config, scoring: s } = game;
+      const tz = config.timezone || 'Asia/Tokyo';
+      const keys = [...game.portals.values()].filter((p) => p.key);
+      const el = document.getElementById('gameSettings');
+      el.style.display = '';
+      el.innerHTML = `<h2>この試合の設定：${escapeHtml(config.title)}</h2>
+        <table>
+          <tr><td>開始</td><td>${fmtTime(config.start, tz)}（${config.turns}ターン＝${config.turns}時間）</td></tr>
+          <tr><td>対象ポータル</td><td>${game.portalIds.length}個（エリア面積 約${Math.round(game.hullArea).toLocaleString()} m²）</td></tr>
+          <tr><td>拠点ポータル</td><td>${keys.map((p) => `${escapeHtml(p.id)} ${escapeHtml(p.name || '')}`).join('、') || 'なし'}</td></tr>
+          <tr><td>得点</td><td>ポータル ${s.portal}点 / 拠点 ${s.keyPortal}点 / 奪取 +${s.flipBonus}点 / リンク ${s.link}点 / CF (${s.fieldBase} ＋ ${s.fieldAreaCoef}×面積比)×重数</td></tr>
+          <tr><td>最終ターン倍率</td><td>×${s.finalTurnMultiplier}</td></tr>
+          <tr><td>開始前のキー集め</td><td>${config.rules?.preGameKeyFarming ? '許可' : '禁止'}</td></tr>
+          ${config.rules?.note ? `<tr><td>備考</td><td>${escapeHtml(config.rules.note)}</td></tr>` : ''}
+        </table>`;
+      document.getElementById('viewLink').href = `index.html?game=${encodeURIComponent(id)}`;
+      document.getElementById('refLink').href = `referee.html?game=${encodeURIComponent(id)}`;
+    } catch (e) {
+      console.warn(e);
+    }
+  </script>
+</body>
+</html>
